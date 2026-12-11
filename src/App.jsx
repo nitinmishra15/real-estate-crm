@@ -9,8 +9,10 @@ import {
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import LeadDetails from "./pages/LeadDetails";
 
 function ProtectedRoute({ children }) {
+
   const isAuthenticated =
     localStorage.getItem("isAuthenticated") === "true";
 
@@ -20,11 +22,16 @@ function ProtectedRoute({ children }) {
 }
 
 function App() {
+
   return (
     <BrowserRouter>
+
       <Routes>
 
-        <Route path="/" element={<Login />} />
+        <Route
+          path="/"
+          element={<Login />}
+        />
 
         <Route
           path="/dashboard"
@@ -39,17 +46,18 @@ function App() {
           path="/leads/:id"
           element={
             <ProtectedRoute>
-              <div style={{ padding: "30px" }}>
-                Lead details page coming next.
-                <a href="/dashboard"> Back to Dashboard</a>
-              </div>
+              <LeadDetails />
             </ProtectedRoute>
           }
         />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
 
       </Routes>
+
     </BrowserRouter>
   );
 }
