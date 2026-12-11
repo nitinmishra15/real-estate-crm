@@ -1053,3 +1053,184 @@ tbody tr:hover {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+
+/* Improved Mobile Sidebar */
+
+@media (max-width: 700px) {
+
+  .sidebar {
+    min-height: auto;
+    padding: 12px;
+  }
+
+  .sidebar-logo {
+    margin-bottom: 12px;
+  }
+
+  .sidebar-logo h2 {
+    font-size: 18px;
+  }
+
+  .sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .sidebar-link {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .logout-button {
+    justify-content: center;
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .dashboard-main {
+    width: 100%;
+  }
+}
+
+
+/* Responsive Summary Cards */
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-card {
+    padding: 16px;
+  }
+
+  .summary-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .summary-card h2 {
+    font-size: 21px;
+  }
+}
+
+
+
+/* Responsive Leads Table */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 700px) {
+
+  table {
+    min-width: 1000px;
+  }
+
+  th,
+  td {
+    padding: 12px 10px;
+    font-size: 12px;
+  }
+
+  .leads-section {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .leads-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .export-button {
+    padding: 9px 12px;
+  }
+}
+
+
+
+/* Responsive Navbar */
+
+@media (max-width: 480px) {
+
+  .navbar {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .navbar h2 {
+    font-size: 17px;
+  }
+
+  .navbar-profile {
+    gap: 10px;
+  }
+
+  .admin-profile {
+    gap: 5px;
+  }
+
+  .admin-profile strong {
+    font-size: 12px;
+  }
+
+  .admin-profile svg {
+    width: 25px;
+  }
+}
+
+
+
+/* Final Responsive Forms and Details */
+
+@media (max-width: 480px) {
+
+  .modal-overlay {
+    padding: 10px;
+  }
+
+  .lead-form-modal {
+    max-height: 95vh;
+    padding: 15px;
+  }
+
+  .form-header h2 {
+    font-size: 18px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+
+  .details-header {
+    flex-direction: column;
+  }
+
+  .details-header h2 {
+    font-size: 19px;
+  }
+
+  .details-grid {
+    gap: 20px;
+  }
+
+  .detail-item strong {
+    font-size: 13px;
+  }
+
+  .notes-card textarea {
+    font-size: 13px;
+  }
+}
