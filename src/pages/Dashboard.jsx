@@ -1,4 +1,5 @@
 
+import LeadChart from "../components/LeadChart";
 import React, { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
@@ -40,9 +41,11 @@ function Dashboard() {
             </button>
           </div>
 
-          <SummaryCards leads={leads} />
+         <SummaryCards leads={leads} />
 
-          <LeadsTable leads={leads} />
+<LeadChart leads={leads} />
+
+<LeadsTable leads={leads} />
 
         </div>
 
