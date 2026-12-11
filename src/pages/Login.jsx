@@ -53,7 +53,7 @@ function Login() {
         <button type="submit">Login</button>
 
         <p className="login-hint">
-          Demo: admin@gmail.com / admin123
+          {/* Demo: admin@gmail.com / admin123 */}
         </p>
       </form>
     </div>
