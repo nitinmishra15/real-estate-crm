@@ -10,7 +10,6 @@ import {
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 
-// Protect dashboard from unauthorized access
 function ProtectedRoute({ children }) {
   const isAuthenticated =
     localStorage.getItem("isAuthenticated") === "true";
@@ -25,10 +24,8 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Login page */}
         <Route path="/" element={<Login />} />
 
-        {/* Protected dashboard */}
         <Route
           path="/dashboard"
           element={
@@ -37,6 +34,20 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/leads/:id"
+          element={
+            <ProtectedRoute>
+              <div style={{ padding: "30px" }}>
+                Lead details page coming next.
+                <a href="/dashboard"> Back to Dashboard</a>
+              </div>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>
     </BrowserRouter>
