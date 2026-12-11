@@ -847,3 +847,109 @@ tbody tr:hover {
     flex-wrap: wrap;
   }
 }
+
+
+/* Advanced Table Controls */
+
+.table-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.table-controls div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-controls label,
+.table-controls span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.table-controls select {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  outline: none;
+}
+
+/* Pagination */
+
+.pagination-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.pagination-section p {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pagination-buttons button {
+  padding: 9px 13px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #1e293b;
+}
+
+.pagination-buttons button:hover:not(:disabled) {
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+
+.pagination-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination-buttons span {
+  font-size: 13px;
+  color: #475569;
+}
+
+/* Responsive Filters */
+
+@media (max-width: 700px) {
+  .filter-section {
+    flex-direction: column;
+  }
+
+  .filter-section select {
+    width: 100%;
+  }
+
+  .table-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pagination-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pagination-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
