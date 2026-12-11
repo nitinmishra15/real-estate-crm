@@ -1,39 +1,37 @@
 
-import React, { useState } from "react";
-import { Search, Eye } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Search, Eye, Download } from "lucide-react";
 
 function LeadsTable({ leads }) {
-
   const navigate = useNavigate();
 
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("All");
-  const [source, setSource] = useState("All");
-  const [project, setProject] = useState("All");
-  const [sortBy, setSortBy] = useState("newest");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [sourceFilter, setSourceFilter] = useState("All");
+  const [projectFilter, setProjectFilter] = useState("All");
+  const [sortOption, setSortOption] = useState("newest");
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
 
-  // Get unique sources and projects from lead data
-  const sources = [...new Set(leads.map(lead => lead.source))];
-  const projects = [...new Set(leads.map(lead => lead.project))];
+  // Get unique sources and projects
+  const sources = [...new Set(leads.map((lead) => lead.source))];
+  const projects = [...new Set(leads.map((lead) => lead.project))];
 
   // Search and filter leads
   const filteredLeads = leads.filter((lead) => {
-
     const matchesSearch =
-      lead.name.toLowerCase().includes(search.toLowerCase()) ||
-      String(lead.phone).includes(search);
+      lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      String(lead.phone).includes(searchTerm);
 
     const matchesStatus =
-      status === "All" || lead.status === status;
+      statusFilter === "All" || lead.status === statusFilter;
 
     const matchesSource =
-      source === "All" || lead.source === source;
+      sourceFilter === "All" || lead.source === sourceFilter;
 
     const matchesProject =
-      project === "All" || lead.project === project;
+      projectFilter === "All" || lead.project === projectFilter;
 
     return (
       matchesSearch &&
@@ -43,10 +41,11 @@ function LeadsTable({ leads }) {
     );
   });
 
-  // Sorting
+  // Sort leads
   const sortedLeads = [...filteredLeads].sort((a, b) => {
-
-    switch (sortBy) {
+    switch (sortOption) {
+      case "oldest":
+        return new Date(a.date) - new Date(b.date);
 
       case "name-asc":
         return a.name.localeCompare(b.name);
@@ -60,9 +59,6 @@ function LeadsTable({ leads }) {
       case "budget-low":
         return Number(a.budget) - Number(b.budget);
 
-      case "oldest":
-        return new Date(a.date) - new Date(b.date);
-
       case "newest":
       default:
         return new Date(b.date) - new Date(a.date);
@@ -70,59 +66,105 @@ function LeadsTable({ leads }) {
   });
 
   // Pagination
-  const totalPages = Math.ceil(
-    sortedLeads.length / itemsPerPage
-  );
+  const totalPages = Math.ceil(sortedLeads.length / rowsPerPage);
 
-  const startIndex = (currentPage - 1) * itemsPerPage;
-
-  const paginatedLeads = sortedLeads.slice(
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const currentLeads = sortedLeads.slice(
     startIndex,
-    startIndex + itemsPerPage
+    startIndex + rowsPerPage
   );
 
-  const handleFilterChange = (setter, value) => {
-    setter(value);
-    setCurrentPage(1);
-  };
+  // Step 12: Export filtered and sorted leads to CSV
+  const exportToCSV = () => {
+    const headers = [
+      "Name",
+      "Phone",
+      "Email",
+      "Project",
+      "Budget",
+      "Source",
+      "Status",
+      "Date",
+    ];
 
-  const handleItemsPerPageChange = (value) => {
-    setItemsPerPage(Number(value));
-    setCurrentPage(1);
+    const rows = sortedLeads.map((lead) => [
+      lead.name,
+      lead.phone,
+      lead.email,
+      lead.project,
+      lead.budget,
+      lead.source,
+      lead.status,
+      lead.date,
+    ]);
+
+    const csvContent = [headers, ...rows]
+      .map((row) =>
+        row
+          .map(
+            (value) =>
+              `"${String(value ?? "").replace(/"/g, '""')}"`
+          )
+          .join(",")
+      )
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "real-estate-leads.csv";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
   };
 
   return (
     <div className="leads-section">
-
       <div className="leads-header">
         <div>
           <h2>All Leads</h2>
           <p>Manage and track your real estate enquiries</p>
         </div>
+
+        <button
+          className="export-button"
+          onClick={exportToCSV}
+          disabled={sortedLeads.length === 0}
+        >
+          <Download size={18} />
+          Export CSV
+        </button>
       </div>
 
-      {/* Search and Filters */}
-
-      <div className="filter-section">
-
+      {/* Search and filters */}
+      <div className="table-controls">
         <div className="search-box">
-          <Search size={19} />
-
+          <Search size={18} />
           <input
             type="text"
             placeholder="Search by name or phone..."
-            value={search}
-            onChange={(e) =>
-              handleFilterChange(setSearch, e.target.value)
-            }
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
           />
         </div>
 
         <select
-          value={status}
-          onChange={(e) =>
-            handleFilterChange(setStatus, e.target.value)
-          }
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setCurrentPage(1);
+          }}
         >
           <option value="All">All Status</option>
           <option value="New">New</option>
@@ -133,82 +175,62 @@ function LeadsTable({ leads }) {
         </select>
 
         <select
-          value={source}
-          onChange={(e) =>
-            handleFilterChange(setSource, e.target.value)
-          }
+          value={sourceFilter}
+          onChange={(e) => {
+            setSourceFilter(e.target.value);
+            setCurrentPage(1);
+          }}
         >
           <option value="All">All Sources</option>
-
-          {sources.map((item) => (
-            <option key={item} value={item}>
-              {item}
+          {sources.map((source) => (
+            <option key={source} value={source}>
+              {source}
             </option>
           ))}
         </select>
 
         <select
-          value={project}
-          onChange={(e) =>
-            handleFilterChange(setProject, e.target.value)
-          }
+          value={projectFilter}
+          onChange={(e) => {
+            setProjectFilter(e.target.value);
+            setCurrentPage(1);
+          }}
         >
           <option value="All">All Projects</option>
-
-          {projects.map((item) => (
-            <option key={item} value={item}>
-              {item}
+          {projects.map((project) => (
+            <option key={project} value={project}>
+              {project}
             </option>
           ))}
         </select>
 
+        <select
+          value={sortOption}
+          onChange={(e) => setSortOption(e.target.value)}
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="name-asc">Name A-Z</option>
+          <option value="name-desc">Name Z-A</option>
+          <option value="budget-high">Budget High-Low</option>
+          <option value="budget-low">Budget Low-High</option>
+        </select>
+
+        <select
+          value={rowsPerPage}
+          onChange={(e) => {
+            setRowsPerPage(Number(e.target.value));
+            setCurrentPage(1);
+          }}
+        >
+          <option value={5}>5 per page</option>
+          <option value={10}>10 per page</option>
+          <option value={25}>25 per page</option>
+        </select>
       </div>
 
-      {/* Sorting and Page Size */}
-
-      <div className="table-controls">
-
-        <div>
-          <label>Sort By: </label>
-
-          <select
-            value={sortBy}
-            onChange={(e) =>
-              handleFilterChange(setSortBy, e.target.value)
-            }
-          >
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="name-asc">Name A to Z</option>
-            <option value="name-desc">Name Z to A</option>
-            <option value="budget-high">Budget High to Low</option>
-            <option value="budget-low">Budget Low to High</option>
-          </select>
-        </div>
-
-        <div>
-          <label>Show: </label>
-
-          <select
-            value={itemsPerPage}
-            onChange={(e) =>
-              handleItemsPerPageChange(e.target.value)
-            }
-          >
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="25">25</option>
-          </select>
-
-          <span> per page</span>
-        </div>
-
-      </div>
-
-      {/* Leads Table */}
-
+      {/* Leads table */}
       <div className="table-container">
-
         <table>
           <thead>
             <tr>
@@ -225,99 +247,79 @@ function LeadsTable({ leads }) {
           </thead>
 
           <tbody>
-
-            {paginatedLeads.length > 0 ? (
-
-              paginatedLeads.map((lead) => (
-
+            {currentLeads.length > 0 ? (
+              currentLeads.map((lead) => (
                 <tr key={lead.id}>
-
-                  <td><strong>{lead.name}</strong></td>
+                  <td>{lead.name}</td>
                   <td>{lead.phone}</td>
                   <td>{lead.email}</td>
                   <td>{lead.project}</td>
-
-                  <td>
-                    ₹{Number(lead.budget).toLocaleString("en-IN")}
-                  </td>
-
+                  <td>{lead.budget}</td>
                   <td>{lead.source}</td>
-
                   <td>
-                    <span className={`status-badge ${lead.status.toLowerCase()}`}>
+                    <span
+                      className={`status-badge ${lead.status.toLowerCase()}`}
+                    >
                       {lead.status}
                     </span>
                   </td>
-
                   <td>{lead.date}</td>
-
                   <td>
                     <button
                       className="view-button"
-                      onClick={() =>
-                        navigate(`/leads/${lead.id}`)
-                      }
+                      onClick={() => navigate(`/leads/${lead.id}`)}
                       title="View lead details"
                     >
                       <Eye size={18} />
                     </button>
                   </td>
-
                 </tr>
-
               ))
-
             ) : (
-
               <tr>
                 <td colSpan="9" className="no-data">
-                  No leads found
+                  No leads found.
                 </td>
               </tr>
-
             )}
-
           </tbody>
         </table>
-
       </div>
 
       {/* Pagination */}
-
-      <div className="pagination-section">
-
+      <div className="pagination">
         <p>
-          Showing {sortedLeads.length === 0 ? 0 : startIndex + 1}
-          {" - "}
-          {Math.min(startIndex + itemsPerPage, sortedLeads.length)}
-          {" of "}
+          Showing {sortedLeads.length === 0 ? 0 : startIndex + 1} to{" "}
+          {Math.min(startIndex + rowsPerPage, sortedLeads.length)} of{" "}
           {sortedLeads.length} leads
         </p>
 
         <div className="pagination-buttons">
-
           <button
+            onClick={() =>
+              setCurrentPage((page) => Math.max(page - 1, 1))
+            }
             disabled={currentPage === 1}
-            onClick={() => setCurrentPage(currentPage - 1)}
           >
             Previous
           </button>
 
           <span>
-            Page {currentPage} of {Math.max(totalPages, 1)}
+            Page {totalPages === 0 ? 0 : currentPage} of {totalPages}
           </span>
 
           <button
-            disabled={currentPage >= totalPages}
-            onClick={() => setCurrentPage(currentPage + 1)}
+            onClick={() =>
+              setCurrentPage((page) =>
+                Math.min(page + 1, totalPages)
+              )
+            }
+            disabled={currentPage >= totalPages || totalPages === 0}
           >
             Next
           </button>
-
         </div>
-
       </div>
-
     </div>
   );
 }
