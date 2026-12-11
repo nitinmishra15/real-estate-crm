@@ -1,14 +1,18 @@
 
-import React from "react";
+import React, { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import SummaryCards from "../components/SummaryCards";
 import LeadsTable from "../components/LeadsTable";
+import LeadForm from "../components/LeadForm";
 import { useLeads } from "../context/LeadContext";
+import { Plus } from "lucide-react";
 
 function Dashboard() {
 
-  const { leads } = useLeads();
+  const { leads, addLead } = useLeads();
+
+  const [showForm, setShowForm] = useState(false);
 
   return (
     <div className="dashboard-layout">
@@ -21,9 +25,19 @@ function Dashboard() {
 
         <div className="dashboard-content">
 
-          <div className="page-heading">
-            <h1>Overview</h1>
-            <p>Here's what's happening with your leads.</p>
+          <div className="page-heading dashboard-heading">
+            <div>
+              <h1>Overview</h1>
+              <p>Here's what's happening with your leads.</p>
+            </div>
+
+            <button
+              className="add-lead-button"
+              onClick={() => setShowForm(true)}
+            >
+              <Plus size={19} />
+              Add New Lead
+            </button>
           </div>
 
           <SummaryCards leads={leads} />
@@ -33,6 +47,13 @@ function Dashboard() {
         </div>
 
       </main>
+
+      {showForm && (
+        <LeadForm
+          onClose={() => setShowForm(false)}
+          onAddLead={addLead}
+        />
+      )}
 
     </div>
   );
