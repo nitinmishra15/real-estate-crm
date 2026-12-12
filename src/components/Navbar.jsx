@@ -1,7 +1,11 @@
 
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Bell, UserCircle, ChevronDown, LogOut } from "lucide-react";
+import {
+  UserCircle,
+  ChevronDown,
+  LogOut
+} from "lucide-react";
 
 function Navbar() {
   const [showProfile, setShowProfile] = useState(false);
@@ -14,6 +18,7 @@ function Navbar() {
       ? "Leads"
       : "Dashboard";
 
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem("isAuthenticated");
     navigate("/");
@@ -21,26 +26,17 @@ function Navbar() {
 
   return (
     <header className="navbar">
-
       <div>
         <h2>{pageTitle}</h2>
-        <p>Welcome back, Admin!</p>
+        {/* <p>Welcome back, Admin!</p> */}
       </div>
 
       <div className="navbar-profile">
 
+        {/* Admin Profile */}
         <button
-          className="notification-button"
-          title="Notifications"
-          onClick={() => alert("No new notifications")}
-        >
-          <Bell size={21} />
-        </button>
-
-        <div
           className="admin-profile"
           onClick={() => setShowProfile(!showProfile)}
-          style={{ cursor: "pointer" }}
         >
           <UserCircle size={30} />
 
@@ -50,11 +46,11 @@ function Navbar() {
           </div>
 
           <ChevronDown size={16} />
-        </div>
+        </button>
 
+        {/* Profile Dropdown */}
         {showProfile && (
           <div className="profile-dropdown">
-
             <div className="profile-info">
               <strong>Admin</strong>
               <span>Administrator</span>
@@ -64,12 +60,10 @@ function Navbar() {
               <LogOut size={17} />
               Logout
             </button>
-
           </div>
         )}
 
       </div>
-
     </header>
   );
 }
