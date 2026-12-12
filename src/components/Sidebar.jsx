@@ -18,6 +18,7 @@ function Sidebar() {
 
   return (
     <aside className="sidebar">
+
       <div className="sidebar-logo">
         <Building2 size={28} />
         <h2>EstateCRM</h2>
@@ -26,21 +27,35 @@ function Sidebar() {
       <p className="sidebar-heading">MENU</p>
 
       <nav>
-        <NavLink to="/dashboard" className="sidebar-link">
+        <NavLink
+          to="/dashboard"
+          className={({ isActive }) =>
+            isActive ? "sidebar-link active" : "sidebar-link"
+          }
+        >
           <LayoutDashboard size={19} />
           Dashboard
         </NavLink>
 
-        <NavLink to="/dashboard" className="sidebar-link">
+        <NavLink
+          to="/leads"
+          className={({ isActive }) =>
+            isActive ? "sidebar-link active" : "sidebar-link"
+          }
+        >
           <Users size={19} />
           Leads
         </NavLink>
       </nav>
 
-      <button className="logout-button" onClick={handleLogout}>
+      <button
+        className="logout-button"
+        onClick={handleLogout}
+      >
         <LogOut size={19} />
         Logout
       </button>
+
     </aside>
   );
 }
