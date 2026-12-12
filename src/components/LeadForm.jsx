@@ -4,7 +4,6 @@ import { useLeads } from "../context/LeadContext";
 import { X } from "lucide-react";
 
 function LeadForm({ onClose }) {
-
   const { addLead } = useLeads();
 
   const [formData, setFormData] = useState({
@@ -33,20 +32,28 @@ function LeadForm({ onClose }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    // Validate customer name
+    if (!/^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/.test(formData.name.trim())) {
+      setError("Name must contain letters only. Numbers and special characters are not allowed.");
+      return;
+    }
+
     // Validate phone number
     if (!/^[0-9]{10}$/.test(formData.phone)) {
       setError("Phone number must contain exactly 10 digits.");
       return;
     }
 
-    // Validate email
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      setError("Please enter a valid email address.");
+    // Validate email address
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
+
+    if (!emailPattern.test(formData.email.trim())) {
+      setError("Please enter a valid email address, such as raj@gmail.com.");
       return;
     }
 
     // Validate budget
-    if (Number(formData.budget) <= 0) {
+    if (!formData.budget || Number(formData.budget) <= 0) {
       setError("Budget must be greater than zero.");
       return;
     }
@@ -54,19 +61,19 @@ function LeadForm({ onClose }) {
     // Create new lead
     const newLead = {
       ...formData,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
       budget: Number(formData.budget),
       date: new Date().toISOString().split("T")[0],
       notes: []
     };
 
     addLead(newLead);
-
     onClose();
   };
 
   return (
     <div className="modal-overlay">
-
       <div className="lead-form-modal">
 
         <div className="form-header">
@@ -86,7 +93,6 @@ function LeadForm({ onClose }) {
         </div>
 
         <form onSubmit={handleSubmit}>
-
           <div className="form-grid">
 
             <div className="form-group">
@@ -206,11 +212,8 @@ function LeadForm({ onClose }) {
               Add Lead
             </button>
           </div>
-
         </form>
-
       </div>
-
     </div>
   );
 }
