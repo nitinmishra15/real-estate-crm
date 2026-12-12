@@ -15,6 +15,8 @@ function Dashboard() {
 
   const [showForm, setShowForm] = useState(false);
 
+  const [selectedStatus, setSelectedStatus] = useState("All");
+
   return (
     <div className="dashboard-layout">
 
@@ -41,11 +43,18 @@ function Dashboard() {
             </button>
           </div>
 
-         <SummaryCards leads={leads} />
+        <SummaryCards
+  leads={leads}
+  selectedStatus={selectedStatus}
+  onCardClick={setSelectedStatus}
+/>
 
 <LeadChart leads={leads} />
 
-<LeadsTable leads={leads} />
+<LeadsTable
+  leads={leads}
+  selectedStatus={selectedStatus}
+/>
 
         </div>
 

@@ -9,44 +9,49 @@ import {
   XCircle
 } from "lucide-react";
 
-function SummaryCards({ leads }) {
-
+function SummaryCards({ leads, onCardClick, selectedStatus }) {
   const cards = [
     {
       title: "Total Leads",
       count: leads.length,
       icon: Users,
-      color: "blue"
+      color: "blue",
+      status: "All"
     },
     {
       title: "New",
-      count: leads.filter(l => l.status === "New").length,
+      count: leads.filter((l) => l.status === "New").length,
       icon: UserPlus,
-      color: "purple"
+      color: "purple",
+      status: "New"
     },
     {
       title: "Contacted",
-      count: leads.filter(l => l.status === "Contacted").length,
+      count: leads.filter((l) => l.status === "Contacted").length,
       icon: Phone,
-      color: "orange"
+      color: "orange",
+      status: "Contacted"
     },
     {
       title: "Interested",
-      count: leads.filter(l => l.status === "Interested").length,
+      count: leads.filter((l) => l.status === "Interested").length,
       icon: Star,
-      color: "pink"
+      color: "pink",
+      status: "Interested"
     },
     {
       title: "Converted",
-      count: leads.filter(l => l.status === "Converted").length,
+      count: leads.filter((l) => l.status === "Converted").length,
       icon: CheckCircle,
-      color: "green"
+      color: "green",
+      status: "Converted"
     },
     {
       title: "Lost",
-      count: leads.filter(l => l.status === "Lost").length,
+      count: leads.filter((l) => l.status === "Lost").length,
       icon: XCircle,
-      color: "red"
+      color: "red",
+      status: "Lost"
     }
   ];
 
@@ -56,7 +61,15 @@ function SummaryCards({ leads }) {
         const Icon = card.icon;
 
         return (
-          <div className="summary-card" key={card.title}>
+          <button
+            type="button"
+            className={`summary-card summary-card-button ${
+              selectedStatus === card.status ? "active-summary-card" : ""
+            }`}
+            key={card.title}
+            onClick={() => onCardClick(card.status)}
+            aria-pressed={selectedStatus === card.status}
+          >
             <div className={`summary-icon ${card.color}`}>
               <Icon size={23} />
             </div>
@@ -65,7 +78,7 @@ function SummaryCards({ leads }) {
               <p>{card.title}</p>
               <h2>{card.count}</h2>
             </div>
-          </div>
+          </button>
         );
       })}
     </div>

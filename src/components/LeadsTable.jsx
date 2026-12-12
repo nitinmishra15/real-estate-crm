@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Search,
@@ -11,13 +11,17 @@ import {
 import { useLeads } from "../context/LeadContext";
 import LeadForm from "./LeadForm";
 
-function LeadsTable({ leads }) {
+function LeadsTable({ leads, selectedStatus }) {
   const navigate = useNavigate();
 
   const { deleteLead } = useLeads();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  useEffect(() => {
+  setStatusFilter(selectedStatus);
+  setCurrentPage(1);
+}, [selectedStatus]);
   const [sourceFilter, setSourceFilter] = useState("All");
   const [projectFilter, setProjectFilter] = useState("All");
   const [sortOption, setSortOption] = useState("newest");
