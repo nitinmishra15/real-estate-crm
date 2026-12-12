@@ -9,6 +9,7 @@ import {
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import Leads from "./pages/Leads";
 import LeadDetails from "./pages/LeadDetails";
 
 function ProtectedRoute({ children }) {
@@ -38,6 +39,15 @@ function App() {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/leads"
+          element={
+            <ProtectedRoute>
+              <Leads />
             </ProtectedRoute>
           }
         />
