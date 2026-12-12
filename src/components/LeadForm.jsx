@@ -3,17 +3,17 @@ import React, { useState } from "react";
 import { useLeads } from "../context/LeadContext";
 import { X } from "lucide-react";
 
-function LeadForm({ onClose }) {
-  const { addLead } = useLeads();
+function LeadForm({ onClose, initialLead = null }) {
+  const { addLead, updateLead } = useLeads();
 
   const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    project: "",
-    budget: "",
-    source: "",
-    status: "New"
+    name: initialLead?.name || "",
+    phone: initialLead?.phone || "",
+    email: initialLead?.email || "",
+    project: initialLead?.project || "",
+    budget: initialLead?.budget || "",
+    source: initialLead?.source || "",
+    status: initialLead?.status || "New"
   });
 
   const [error, setError] = useState("");
@@ -32,43 +32,45 @@ function LeadForm({ onClose }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Validate customer name
     if (!/^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/.test(formData.name.trim())) {
       setError("Name must contain letters only. Numbers and special characters are not allowed.");
       return;
     }
 
-    // Validate phone number
     if (!/^[0-9]{10}$/.test(formData.phone)) {
       setError("Phone number must contain exactly 10 digits.");
       return;
     }
 
-    // Validate email address
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
 
     if (!emailPattern.test(formData.email.trim())) {
-      setError("Please enter a valid email address, such as raj@gmail.com.");
+      setError("Please enter a valid email address.");
       return;
     }
 
-    // Validate budget
     if (!formData.budget || Number(formData.budget) <= 0) {
       setError("Budget must be greater than zero.");
       return;
     }
 
-    // Create new lead
-    const newLead = {
+    const leadData = {
       ...formData,
       name: formData.name.trim(),
       email: formData.email.trim(),
-      budget: Number(formData.budget),
-      date: new Date().toISOString().split("T")[0],
-      notes: []
+      budget: Number(formData.budget)
     };
 
-    addLead(newLead);
+    if (initialLead) {
+      updateLead(initialLead.id, leadData);
+    } else {
+      addLead({
+        ...leadData,
+        date: new Date().toISOString().split("T")[0],
+        notes: []
+      });
+    }
+
     onClose();
   };
 
@@ -78,8 +80,12 @@ function LeadForm({ onClose }) {
 
         <div className="form-header">
           <div>
-            <h2>Add New Lead</h2>
-            <p>Enter customer enquiry details</p>
+            <h2>{initialLead ? "Edit Lead" : "Add New Lead"}</h2>
+            <p>
+              {initialLead
+                ? "Update customer enquiry details"
+                : "Enter customer enquiry details"}
+            </p>
           </div>
 
           <button
@@ -195,9 +201,7 @@ function LeadForm({ onClose }) {
 
           </div>
 
-          {error && (
-            <p className="form-error">{error}</p>
-          )}
+          {error && <p className="form-error">{error}</p>}
 
           <div className="form-actions">
             <button
@@ -209,7 +213,7 @@ function LeadForm({ onClose }) {
             </button>
 
             <button type="submit" className="submit-button">
-              Add Lead
+              {initialLead ? "Save Changes" : "Add Lead"}
             </button>
           </div>
         </form>
