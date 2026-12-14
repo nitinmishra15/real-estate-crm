@@ -1,6 +1,6 @@
 
+import React, { useState, useRef } from "react";
 import LeadChart from "../components/LeadChart";
-import React, { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import SummaryCards from "../components/SummaryCards";
@@ -10,20 +10,27 @@ import { useLeads } from "../context/LeadContext";
 import { Plus } from "lucide-react";
 
 function Dashboard() {
-
   const { leads, addLead } = useLeads();
 
   const [showForm, setShowForm] = useState(false);
-
   const [selectedStatus, setSelectedStatus] = useState("All");
+
+  const leadsSectionRef = useRef(null);
+
+  const handleCardClick = (status) => {
+    setSelectedStatus(status);
+
+    leadsSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  };
 
   return (
     <div className="dashboard-layout">
-
       <Sidebar />
 
       <main className="dashboard-main">
-
         <Navbar />
 
         <div className="dashboard-content">
@@ -43,21 +50,22 @@ function Dashboard() {
             </button>
           </div>
 
-        <SummaryCards
-  leads={leads}
-  selectedStatus={selectedStatus}
-  onCardClick={setSelectedStatus}
-/>
+          <SummaryCards
+            leads={leads}
+            selectedStatus={selectedStatus}
+            onCardClick={handleCardClick}
+          />
 
-<LeadChart leads={leads} />
+          <LeadChart leads={leads} />
 
-<LeadsTable
-  leads={leads}
-  selectedStatus={selectedStatus}
-/>
+          <div ref={leadsSectionRef} className="leads-section">
+            <LeadsTable
+              leads={leads}
+              selectedStatus={selectedStatus}
+            />
+          </div>
 
         </div>
-
       </main>
 
       {showForm && (
@@ -66,7 +74,6 @@ function Dashboard() {
           onAddLead={addLead}
         />
       )}
-
     </div>
   );
 }

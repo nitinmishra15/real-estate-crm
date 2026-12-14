@@ -1443,3 +1443,7 @@ tbody tr:hover {
 .profile-dropdown button:hover {
   background: #f1edff;
 }
+
+.leads-section {
+  scroll-margin-top: 90px;
+}

@@ -17,11 +17,7 @@ function LeadsTable({ leads, selectedStatus }) {
   const { deleteLead } = useLeads();
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
-  useEffect(() => {
-  setStatusFilter(selectedStatus);
-  setCurrentPage(1);
-}, [selectedStatus]);
+  const [statusFilter, setStatusFilter] = useState(selectedStatus);
   const [sourceFilter, setSourceFilter] = useState("All");
   const [projectFilter, setProjectFilter] = useState("All");
   const [sortOption, setSortOption] = useState("newest");
@@ -30,6 +26,12 @@ function LeadsTable({ leads, selectedStatus }) {
 
   // Store the lead selected for editing
   const [editingLead, setEditingLead] = useState(null);
+
+  // Synchronize status with Summary Cards
+  useEffect(() => {
+    setStatusFilter(selectedStatus);
+    setCurrentPage(1);
+  }, [selectedStatus]);
 
   // Delete lead after confirmation
   const handleDelete = (id, name) => {
@@ -161,7 +163,11 @@ function LeadsTable({ leads, selectedStatus }) {
 
         <div className="leads-header">
           <div>
-            <h2>All Leads</h2>
+            <h2>
+              {statusFilter === "All"
+                ? "All Leads"
+                : `${statusFilter} Leads`}
+            </h2>
             <p>Manage and track your real estate enquiries</p>
           </div>
 

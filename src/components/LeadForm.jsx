@@ -1,10 +1,13 @@
 
 import React, { useState } from "react";
 import { useLeads } from "../context/LeadContext";
+import { isValidPhoneNumber } from "libphonenumber-js";
 import { X } from "lucide-react";
 
 function LeadForm({ onClose, initialLead = null }) {
   const { addLead, updateLead } = useLeads();
+
+  const [countryCode, setCountryCode] = useState("+91");
 
   const [formData, setFormData] = useState({
     name: initialLead?.name || "",
@@ -17,6 +20,18 @@ function LeadForm({ onClose, initialLead = null }) {
   });
 
   const [error, setError] = useState("");
+
+  const countries = [
+    { name: "India", code: "+91" },
+    { name: "USA", code: "+1" },
+    { name: "UK", code: "+44" },
+    { name: "Canada", code: "+1" },
+    { name: "Australia", code: "+61" },
+    { name: "Germany", code: "+49" },
+    { name: "France", code: "+33" },
+    { name: "UAE", code: "+971" },
+    { name: "Singapore", code: "+65" }
+  ];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -37,9 +52,21 @@ function LeadForm({ onClose, initialLead = null }) {
       return;
     }
 
-    if (!/^[0-9]{10}$/.test(formData.phone)) {
-      setError("Phone number must contain exactly 10 digits.");
-      return;
+    const phone = formData.phone.trim();
+    const fullPhoneNumber = `${countryCode}${phone}`;
+
+    // Indian mobile number validation
+    if (countryCode === "+91") {
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        setError("Indian mobile number must be 10 digits and start with 6, 7, 8, or 9.");
+        return;
+      }
+    } else {
+      // International phone number validation
+      if (!isValidPhoneNumber(fullPhoneNumber)) {
+        setError("Please enter a valid phone number for the selected country.");
+        return;
+      }
     }
 
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
@@ -57,6 +84,7 @@ function LeadForm({ onClose, initialLead = null }) {
     const leadData = {
       ...formData,
       name: formData.name.trim(),
+      phone: fullPhoneNumber,
       email: formData.email.trim(),
       budget: Number(formData.budget)
     };
@@ -115,15 +143,42 @@ function LeadForm({ onClose, initialLead = null }) {
 
             <div className="form-group">
               <label>Phone Number *</label>
-              <input
-                type="tel"
-                name="phone"
-                placeholder="10 digit mobile number"
-                value={formData.phone}
-                onChange={handleChange}
-                maxLength={10}
-                required
-              />
+
+              <div style={{ display: "flex", gap: "8px" }}>
+                <select
+                  value={countryCode}
+                  onChange={(e) => {
+                    setCountryCode(e.target.value);
+                    setError("");
+                  }}
+                  style={{ width: "115px" }}
+                >
+                  {countries.map((country) => (
+                    <option key={country.name} value={country.code}>
+                      {country.name} ({country.code})
+                    </option>
+                  ))}
+                </select>
+
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="Enter mobile number"
+                  value={formData.phone}
+                  maxLength={countryCode === "+91" ? 10 : undefined}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, "");
+
+                    setFormData((prev) => ({
+                      ...prev,
+                      phone: value
+                    }));
+
+                    setError("");
+                  }}
+                  required
+                />
+              </div>
             </div>
 
             <div className="form-group">
