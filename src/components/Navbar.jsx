@@ -4,7 +4,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   UserCircle,
   ChevronDown,
-  LogOut
+  LogOut,
+  UserRound
 } from "lucide-react";
 
 function Navbar() {
@@ -13,12 +14,10 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const pageTitle =
-    location.pathname === "/leads"
-      ? "Leads"
-      : "Dashboard";
+  const pageTitle = location.pathname.includes("/leads")
+    ? "Leads"
+    : "Dashboard";
 
-  // Logout
   const handleLogout = () => {
     localStorage.removeItem("isAuthenticated");
     navigate("/");
@@ -26,44 +25,80 @@ function Navbar() {
 
   return (
     <header className="navbar">
-      <div>
-        <h2>{pageTitle}</h2>
-        {/* <p>Welcome back, Admin!</p> */}
-      </div>
+
+      <h2>{pageTitle}</h2>
 
       <div className="navbar-profile">
 
-        {/* Admin Profile */}
+        {/* Admin Profile Button */}
         <button
+          type="button"
           className="admin-profile"
           onClick={() => setShowProfile(!showProfile)}
         >
-          <UserCircle size={30} />
+          <UserCircle size={32} />
 
           <div>
-            <strong>Admin</strong>
+            <strong>Krish Kapoor</strong>
             <span>Administrator</span>
           </div>
 
-          <ChevronDown size={16} />
+          <ChevronDown size={18} />
         </button>
 
-        {/* Profile Dropdown */}
+        {/* Admin Profile Dropdown */}
         {showProfile && (
           <div className="profile-dropdown">
+
             <div className="profile-info">
-              <strong>Admin</strong>
-              <span>Administrator</span>
+              <h3>Krish Kapoor</h3>
+              <p>Administrator</p>
             </div>
 
-            <button onClick={handleLogout}>
-              <LogOut size={17} />
+            <div className="profile-details">
+
+              <h4>
+                <UserRound size={17} />
+                Profile Information
+              </h4>
+
+              <div className="profile-detail-item">
+                <span>Name</span>
+                <strong>Krish Kapoor</strong>
+              </div>
+
+              <div className="profile-detail-item">
+                <span>Role</span>
+                <strong>Administrator</strong>
+              </div>
+
+              <div className="profile-detail-item">
+                <span>Email</span>
+                <strong>krish123@gmail.com</strong>
+              </div>
+
+              <div className="profile-detail-item">
+                <span>Account Type</span>
+                <strong>Admin</strong>
+              </div>
+
+            </div>
+
+            {/* Logout Button */}
+            <button
+              type="button"
+              className="logout-button"
+              onClick={handleLogout}
+            >
+              <LogOut size={18} />
               Logout
             </button>
+
           </div>
         )}
 
       </div>
+
     </header>
   );
 }
